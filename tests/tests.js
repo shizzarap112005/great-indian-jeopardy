@@ -11,18 +11,21 @@ eq(B.categories.length, 6, "six categories"); eq(reg.length, 60, "60 regular que
 for (const r of [1, 2]) for (const c of B.categories) eq(B["round" + r][c.id].map((q) => q.value), r === 1 ? [100, 200, 300, 400, 500] : [200, 400, 600, 800, 1000], "values " + r + c.id);
 eq(all.filter((q) => q.round === 3).length, 6, "six finals"); ok(B.tiebreakers.length >= 5, "five or more tie-breakers");
 eq(new Set(all.map((q) => q.clue)).size, all.length, "clues unique"); 
-const norm = (s) => s.toLowerCase().replace(/[^a-z\u0c00-\u0c7f]/g, "");
+const norm = (s) => s.toLowerCase().replace(/[^a-z0-9\u0c00-\u0c7f]/g, "");
 eq(new Set(reg.map((q) => norm(q.answer))).size, 60, "regular answers unique");
 for (const q of all) {
-  ok(q.clue.length > 25 && q.answer && q.explain.length > 25 && Array.isArray(q.accept) && q.sources.length > 0 && q.cat, "complete: " + q.id);
+  ok(q.clue.length > 25 && q.answer && q.explain.length > 25 && Array.isArray(q.accept) && q.cat, "complete: " + q.id);
   ok(!/TODO|placeholder|lorem/i.test(JSON.stringify(q)), "no placeholder: " + q.id);
   ok(!/\bA\)|\(a\)|which of the following/i.test(q.clue), "not multiple choice: " + q.id);
-  ok(q.sources.every((s) => s[0] && (s[1] === "" || /^https:\/\//.test(s[1]))) && q.sources.some((s) => s[1]), "source link: " + q.id);
+  ok(q.sources.every((s) => s[0] && (s[1] === "" || /^https:\/\//.test(s[1]))) && (q.cat === "bra" || q.sources.some((s) => s[1])), "source link: " + q.id);
 }
-/* the metre question, worked out by hand-free arithmetic */
-const G = { య: "IUU", ర: "UIU", త: "UUI", భ: "UII", జ: "IUI", స: "IIU", మ: "UUU", న: "III", వ: "IU" };
-const line = (s) => s.split(" ").map((g) => G[g]).join("");
-eq("II" + line("భ ర న భ భ ర వ").slice(1), line("న జ భ జ జ జ ర"), "Utpalamala becomes Champakamala"); eq(line("న జ భ జ జ జ ర").length, 21, "21 syllables");
+/* Brain Busters: work every sum out again */
+const sums = { "r1-bra-100": 100 - 4 * 15, "r1-bra-200": Math.ceil(20 / 3), "r1-bra-300": 48 / 2 - 9, "r1-bra-500": 2000 * 0.75 - 200, "r2-bra-200": 6 * 6 + 5 * 4 + 13, "r2-bra-400": 12 * 5 + (20 - 12),
+  "r2-bra-600": 240 / 8 * 3, "r2-bra-800": (60 * 2 + 80 * 3) / 5, "r2-bra-1000": 90 / 3 * 2 * 5, "tie-5": 180 * 5 };
+for (const id in sums) eq(Number(B.byId[id].answer.replace(/[^0-9]/g, "")), sums[id], "sum " + id);
+const mins = 9 * 60 + 40 + 5 * 60 + 35; eq(B.byId["r1-bra-400"].answer, (Math.floor(mins / 60) - 12) + ":" + mins % 60 + " p.m.", "train time");
+eq([...Array(200).keys()].filter((x) => x && x / 2 * 2 / 3 === 10), [parseInt(B.byId["final-bra"].answer)], "mango final has one answer");
+eq(all.filter((q) => q.cat === "bra").length, 12, "12 Brain Busters");
 
 /* a full game */
 let s = E.newGame(["A", " ", "Cee", "Dee"]);
@@ -57,9 +60,9 @@ s = E.newGame(["A", "B", "C", "D"]); E.go(s, "board1"); E.adjust(s, 0, 1000); E.
 no(() => E.showCategory(s), "no question chosen"); E.pickFinal(s, "final-myt"); ok(!JSON.stringify(E.view(s)).includes("Mythology"), "category hidden"); E.showCategory(s); ok(JSON.stringify(E.view(s)).includes("Mythology"), "category shown"); no(() => E.pickFinal(s, "final-geo"), "late change"); E.openWagers(s);
 for (const x of ["-1", "1001", "2.5", "", "abc", "1e3"]) no(() => E.lockWager(s, 0, x), "bad wager " + x); no(() => E.lockWager(s, 2, "1"), "negative team wager"); no(() => E.showFinalQuestion(s), "question before wagers");
 E.lockWager(s, 0, "1000"); E.lockWager(s, 1, "437"); E.lockWager(s, 2, "0"); no(() => E.showFinalQuestion(s), "three of four"); E.lockWager(s, 3, 0); no(() => E.lockWager(s, 0, "5"), "locked");
-let v = JSON.stringify(E.view(s)); ok(!v.includes("437") && !v.includes("Kumaras"), "wagers and question hidden"); E.unlockWager(s, 0); E.lockWager(s, 0, "900"); E.unlockWager(s, 0); E.lockWager(s, 0, "1000");
+let v = JSON.stringify(E.view(s)); ok(!v.includes("437") && !v.includes("Dashavatara"), "wagers and question hidden"); E.unlockWager(s, 0); E.lockWager(s, 0, "900"); E.unlockWager(s, 0); E.lockWager(s, 0, "1000");
 E.adjust(s, 0, -100); eq(s.final.locked[0], false, "too-large wager unlocks"); E.undo(s); E.lockWager(s, 0, "1000");
-E.showFinalQuestion(s); eq(s.timer.secs, 60, "60 seconds"); eq(s.final.order, [2, 3, 1, 0], "lowest score first"); s.final.answers = ["xyzzy", "plugh", "", "q"]; v = JSON.stringify(E.view(s)); ok(v.includes("Kumaras") && !v.includes("437") && !v.includes("xyzzy") && !v.includes("Dantavakra"), "answers and wagers hidden"); no(() => E.unlockWager(s, 0), "late wager change"); no(() => E.go(s, "transF"), "leaving after question");
+E.showFinalQuestion(s); eq(s.timer.secs, 60, "60 seconds"); eq(s.final.order, [2, 3, 1, 0], "lowest score first"); s.final.answers = ["xyzzy", "plugh", "", "q"]; v = JSON.stringify(E.view(s)); ok(v.includes("Dashavatara") && !v.includes("437") && !v.includes("xyzzy") && !v.includes("Narasimha"), "answers and wagers hidden"); no(() => E.unlockWager(s, 0), "late wager change"); no(() => E.go(s, "transF"), "leaving after question");
 E.toReveal(s); no(() => E.showTeam(s, 2, "answer"), "before correct answer"); E.showCorrect(s); no(() => E.showTeam(s, 0, "answer"), "out of order"); no(() => E.showTeam(s, 2, "wager"), "wager first"); no(() => E.markFinal(s, 2, true), "mark first"); no(() => E.go(s, "winner"), "early winner");
 for (const t of [2, 3, 1, 0]) { E.showTeam(s, t, "answer"); ok(!E.view(s).final.rows.some((r) => r.t === t && r.wager !== null), "wager still hidden"); E.showTeam(s, t, "wager"); E.markFinal(s, t, t === 1); no(() => E.markFinal(s, t, true), "wager applied twice"); }
 eq(E.scores(s), [0, 937, -300, 0], "final scores"); E.reverse(s, [E.finalMark(s, 0).id]); eq(E.finalTurn(s), 0, "correction reopens team"); E.markFinal(s, 0, true); eq(E.scores(s)[0], 2000, "corrected final"); E.go(s, "winner"); eq(E.champion(s), 0, "winner"); eq(E.view(s).ranks.map((r) => r.t), [0, 1, 3, 2], "ranking"); no(() => E.openTie(s), "no tie");
