@@ -72,7 +72,7 @@
 
   /* ---------- host controls under the big screen ---------- */
   const names = () => (state ? state.teams : ["", "", "", ""]);
-  const notes = (q) => `<div class="notes"><p><b>${esc(q.answer)}</b></p>${q.accept.length ? `<p>Also accept: ${q.accept.map(esc).join("; ")}</p>` : ""}<p>${esc(q.explain)}</p><p class="src">Sources: ${q.sources.map((s) => (s[1] ? `<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>` : esc(s[0]))).join("; ")}</p></div>`;
+  const notes = (q) => `<div class="notes"><p><b>${esc(q.answer)}</b></p>${q.accept.length ? `<p>Also accept: ${q.accept.map(esc).join("; ")}</p>` : ""}<p>${esc(q.explain)}</p>${q.sources.length ? `<p class="src">Sources: ${q.sources.map((s) => (s[1] ? `<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>` : esc(s[0]))).join("; ")}</p>` : ""}</div>`;
   const peek = (q) => btn("notes", state.settings.notes ? "Hide host notes" : "Host notes", { p: state.settings.notes, t: "Private answer and explanation (P)", c: "quiet" }) + (state.settings.notes ? notes(q) : "");
   function timerCtl() {
     const t = state.timer, run = t.ends !== null, fin = state.phase === "final";
