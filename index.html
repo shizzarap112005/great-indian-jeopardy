@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Great Indian Jeopardy</title>
+<meta name="claude:search" content="A playable India-themed quiz game show for four teams, in the style of Jeopardy. A host opens clues on a royal blue and gold board, scores the teams, and runs Double Jeopardy, secret wagers and a final round. Includes Telugu grammar, mythology, history, cinema, culture and geography questions, plus a clean audience screen for a TV.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="A four-team, India-themed trivia game show with a host screen and an audience screen.">
+<meta name="theme-color" content="#071352">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#stage">Skip to the game</a>
+<header id="top"></header>
+<main id="stage" tabindex="-1"></main>
+<section id="dock" aria-label="Host controls"></section>
+<section id="teams" aria-label="Team scores"></section>
+<dialog id="modal"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="say" class="sr" aria-live="polite"></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<noscript><p style="padding:2rem">The Great Indian Jeopardy needs JavaScript. Please turn it on and reload the page.</p></noscript>
+<script src="js/questions.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/stage.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
