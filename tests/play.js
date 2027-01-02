@@ -32,7 +32,7 @@ window.playTest = async function () {
   ok(k("fshowFinalQuestion").disabled, "question waits for wagers"); const p0 = pts(), w = p0.map((x) => Math.max(0, x)); 
   set("wager0", String(w[0] + 1)); press("lock0"); ok($("#wager0") && /at most/.test($("#toast").textContent), "too-large wager refused"); set("wager0", "abc"); press("lock0"); ok($("#wager0"), "text wager refused");
   w.forEach((x, i) => { set("wager" + i, String(x)); press("lock" + i); }); await wait(20); ok(!tvText().includes(Stage.esc(fq.clue.slice(0, 30))), "final question hidden");
-  press("fshowFinalQuestion"); press("timer"); await wait(20); ok(tvText().includes("Three poets") && /\b(59|60)\b/.test(tv().querySelector(".timer b").textContent), "final question and 60 s timer on TV"); press("extend15");
+  press("fshowFinalQuestion"); press("timer"); await wait(20); ok(tvText().includes(Stage.esc(fq.clue.slice(0, 30))) && /\b(59|60)\b/.test(tv().querySelector(".timer b").textContent), "final question and 60 s timer on TV"); press("extend15");
   [0, 1, 2, 3].forEach((i) => set("answer" + i, "SECRET" + i)); await wait(20); ok(!tvText().includes("SECRET"), "answers hidden"); press("ftoReveal"); press("fshowCorrect");
   for (let n = 0; n < 4; n++) { const t = Number($("[data-a=showTeam]").dataset.v[0]); press(`showTeam${t},answer`); await wait(12); ok(tvText().includes("SECRET" + t) && (tvText().match(/Wager hidden/g) || []).length >= 4 - n, "answer then wager"); press(`showTeam${t},wager`); press(`markFinal${t},${n % 2}`); }
   const exp = p0.map((x, i) => x); Engine.ranking(p0).slice().sort((a, b) => a.score - b.score || a.t - b.t).forEach((r, n) => { exp[r.t] += n % 2 ? w[r.t] : -w[r.t]; }); ok(JSON.stringify(pts()) === JSON.stringify(exp), "final scoring " + pts() + " vs " + exp);
